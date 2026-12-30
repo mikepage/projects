@@ -1,0 +1,37 @@
+/* Cloudflare's Kumo on Tailwind. Kumo's theme comes before Tailwind, and its
+   compiled components are a source for the utilities they use. */
+@source "../node_modules/@cloudflare/kumo/dist/**/*.js";
+@import "@cloudflare/kumo/styles/tailwind";
+@import "tailwindcss";
+
+/* The mode is the choice in the user menu, or the system's (src/theme.ts). */
+:root { color-scheme: light; }
+:root[data-mode="dark"] { color-scheme: dark; }
+
+@layer base {
+  body { @apply bg-kumo-canvas text-base text-kumo-default antialiased; }
+  /* Phones zoom into a field with text under 16px. */
+  @media (width < 48rem) {
+    input:not([type="checkbox"], [type="radio"], [type="file"]), textarea { font-size: 16px !important; }
+  }
+}
+
+/* A project's or option's colour, as --dot: a square, a chip, a tile. */
+@layer components {
+  .c-gray { --dot: #8b95a1; }
+  .c-red { --dot: #e64d5d; }
+  .c-orange { --dot: #f0803c; }
+  .c-yellow { --dot: #e5b52e; }
+  .c-green { --dot: #3aa65a; }
+  .c-teal { --dot: #1ba5a5; }
+  .c-blue { --dot: #2b7fff; }
+  .c-purple { --dot: #8b5cf6; }
+  .c-pink { --dot: #e35ba8; }
+}
+@utility bg-dot { background-color: var(--dot); }
+@utility bg-dot-tint { background-color: color-mix(in oklab, var(--dot), transparent 80%); }
+@utility border-dot { border-color: var(--dot); }
+
+/* Where a dragged card would land. */
+@utility drop-before { box-shadow: 0 -3px 0 0 var(--color-kumo-brand); }
+@utility drop-into { box-shadow: inset 0 0 0 2px var(--color-kumo-brand); }
