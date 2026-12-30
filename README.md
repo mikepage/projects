@@ -4,6 +4,11 @@ Projects, tasks and boards for a small team, with an import from Asana.
 A [Void](https://void.cloud) app on Cloudflare Workers, with React pages in
 [Kumo](https://kumo-ui.com), Cloudflare's component library.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/board-dark.webp">
+  <img alt="A project as a board: three columns with cards that show tags, priority, date and who has the task" src="docs/board-light.webp">
+</picture>
+
 ## What it does
 
 - **Projects** as a list, a board or a calendar, with the open task beside it.
@@ -37,6 +42,24 @@ A [Void](https://void.cloud) app on Cloudflare Workers, with React pages in
   goes to Asana only and is never stored. Importing again adds what is new and
   leaves the rest. Files are copied after the tasks; one that can't be stays a
   link to Asana.
+
+## Screenshots
+
+All data in them is made up.
+
+**A task opens beside the list**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/task-dark.webp">
+  <img alt="A project as a list, with one task open beside it" src="docs/task-light.webp">
+</picture>
+
+**The same tasks on a calendar**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/calendar-dark.webp">
+  <img alt="A project as a calendar, with tasks on their due dates" src="docs/calendar-light.webp">
+</picture>
 
 ## Run it
 
