@@ -1,4 +1,4 @@
-// What the assistant and MCP clients (lib/mcp.ts) can do: each tool runs the same functions in lib/ as the
+// What the assistant can do: each tool runs the same functions in lib/ as the
 // pages do, as the person who asks, so their role decides here too. The model
 // picks the tools; it never picks whose rights they run with.
 import * as z from "zod"

@@ -5,7 +5,6 @@
 import { defineMiddleware } from "void"
 import { getSession } from "void/auth"
 import { db, sql } from "void/db"
-import { signOutPath } from "../lib/cloudflare-access.ts"
 import type { Color } from "../lib/values.ts"
 import { timeZoneOf } from "../src/dates.ts"
 import { i18n, type Locale } from "../src/messages.ts"
@@ -24,8 +23,6 @@ declare module "void" {
       path: string
       /** Whether the sidebar is unfolded (a cookie src/components/Shell.tsx sets). */
       navOpen: boolean
-      /** Where signing out goes. */
-      signOut: string
       /** The browser's time zone (a cookie the head script sets), so dates render the same on the server and after hydration. */
       timeZone: string
       /** The page's language (src/i18n.ts): the user menu's choice, else the browser's. */
@@ -49,8 +46,8 @@ const icon = { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }
 
 export default defineMiddleware(async (c, next) => {
   const path = c.req.path
-  // The API, the MCP server, auth and Void's own endpoints answer for themselves.
-  if (path.startsWith("/api/") || path === "/mcp" || path.startsWith("/__") || path.includes(".")) return next()
+  // The API, auth and Void's own endpoints answer for themselves.
+  if (path.startsWith("/api/") || path.startsWith("/__") || path.includes(".")) return next()
 
   const session = getSession()
   const view = c.req.method === "GET" || c.req.method === "HEAD"
@@ -80,7 +77,6 @@ export default defineMiddleware(async (c, next) => {
     unread: mine?.unread ?? 0,
     path,
     navOpen: !/(?:^|;\s*)nav=closed(?:;|$)/.test(c.req.header("cookie") ?? ""),
-    signOut: signOutPath(),
     timeZone: timeZoneOf(c.req.header("cookie")),
     locale,
   })

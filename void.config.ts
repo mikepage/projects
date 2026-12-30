@@ -3,8 +3,8 @@ import { defineConfig } from "void/config"
 
 export default defineConfig({
   worker: { compatibility_date: "2026-10-11", compatibility_flags: ["nodejs_compat"] },
-  // Makes Void bind SEND_EMAIL. `pnpm dev` writes mail to a file and the tests
-  // keep it in workerd: only the deployed Worker delivers.
+  // `pnpm dev` writes mail to a file and the tests keep it in workerd: only the
+  // deployed Worker delivers.
   email: { from: "Projects <projects@mikepage.nl>" },
   // A page always shows what was just saved.
   database: { readReplication: false },
@@ -23,6 +23,8 @@ export default defineConfig({
     preview_urls: false,
     observability: { enabled: true },
     d1_databases: [{ binding: "DB", database_name: "projects", migrations_dir: "db/migrations" }],
+    // Only `void deploy` binds SEND_EMAIL for `email.from`; we deploy with cf, so it is written out. The address of MAIL_FROM (env.ts).
+    send_email: [{ name: "SEND_EMAIL", allowed_sender_addresses: ["projects@mikepage.nl"] }],
     r2_buckets: [{ binding: "STORAGE", bucket_name: "projects-attachments" }],
     // The assistant (lib/model.ts): Claude through AI Gateway. Only in the build
     // that is deployed: it has no local stand-in, and `pnpm dev` would need a

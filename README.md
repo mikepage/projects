@@ -36,8 +36,6 @@ A [Void](https://void.cloud) app on Cloudflare Workers, with React pages in
 - **Assistant**: finds, plans and changes tasks in a conversation, with the
   rights of whoever asks. It asks before it deletes anything or changes more
   than five tasks for one question. It also starts projects from templates.
-- **MCP**: your own Claude Code or another MCP client can do the same, as you
-  ([below](#mcp)).
 - **Import from Asana** with a personal access token or a CSV export. The token
   goes to Asana only and is never stored. Importing again adds what is new and
   leaves the rest. Files are copied after the tasks; one that can't be stays a
@@ -84,28 +82,13 @@ doesn't log them. `pnpm dev` has no model, so the page says it isn't connected.
 To work on it, set `AI_API_URL` to a local fake that answers like Anthropic's
 Messages API.
 
-## MCP
-
-`/mcp` gives MCP clients the assistant's tools, with the rights of whoever
-connected. It only works deployed: Cloudflare Access's Managed OAuth signs the
-client in and keeps its tokens. The app stores none and has no OAuth server;
-Access's own token on each request becomes the Better Auth session, which
-carries the role. Locally `/mcp` is a 401.
-
-```bash
-claude mcp add -s user --transport http projects https://projects.mikepage.nl/mcp
-```
-
-Then `/mcp` in Claude Code to sign in. Here the client asks before a change, not
-the app: each tool says whether it reads, changes or deletes. Nothing done this
-way is mailed.
-
 ## Signing in
 
-Deployed, Cloudflare Access is the sign-in: whoever it lets through gets an
-account on their first visit, as a member (the very first one is the owner).
-Locally and in most tests it is email and password: `CF_ACCESS_TEAM_DOMAIN` and
-`CF_ACCESS_AUD` are unset.
+With an email address and a password, by [Better Auth](https://better-auth.com).
+Nobody can sign up by themselves, except the very first person, who becomes the
+owner. After that an owner or admin adds people in Settings, and they get a mail
+with a link to set their password. "Forgot your password?" on the sign-in page
+sends such a link too.
 
 ## What's in it
 
@@ -116,10 +99,9 @@ Locally and in most tests it is email and password: `CF_ACCESS_TEAM_DOMAIN` and
 | `lib/tasks.ts`, `lib/projects.ts`, `lib/templates.ts`, `lib/teams.ts`, `lib/inbox.ts`, `lib/followers.ts`, `lib/tags.ts` | Queries, for the API and the pages |
 | `lib/asana.ts`, `lib/import.ts` | Reading Asana, and saving what it read |
 | `lib/assistant.ts`, `lib/assistant-tools.ts`, `lib/model.ts` | The assistant: the conversation, what it can do, and the call to the model |
-| `lib/mcp.ts`, `lib/mcp/`, `routes/mcp.ts` | The MCP server, with the assistant's tools |
 | `lib/inbox-mail.ts`, `lib/cloudflare-email/`, `crons/` | Mail about unread news, every five minutes, with a log of each send (`sent_mail`), never the text |
 | `routes/api/` | The JSON API for projects and tasks |
-| `lib/cloudflare-access.ts`, `auth.ts` | Signing in, through Cloudflare Access once deployed |
+| `auth.ts`, `lib/users.ts` | Signing in, and who gets in |
 | `pages/` | React pages, server-rendered, each with its loader and actions in `*.server.ts` |
 | `src/components/` | `kit.tsx` has the parts every page uses, `Shell.tsx` the frame, the rest is about tasks |
 | `src/messages.ts` | The strings, in English and Dutch |
@@ -127,11 +109,22 @@ Locally and in most tests it is email and password: `CF_ACCESS_TEAM_DOMAIN` and
 
 ## Deploy
 
-`void.config.ts` describes the Worker. The first time, sign in with
-`cf auth login --profile personal` and set `BETTER_AUTH_SECRET`,
-`CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` (`env.ts`). Put Cloudflare Access in
-front of the domain before anyone uses it. Then:
+`void.config.ts` describes the Worker: change the account and the domain to
+yours. The first time, sign in with `cf auth login --profile personal`, make the
+database with `cf d1 create --name projects`, and put `BETTER_AUTH_SECRET=...` in a
+file outside the repository. Then, and again after every new
+migration:
+
+```bash
+pnpm exec cf d1 migrations apply <database id> --dir db/migrations --profile personal
+```
 
 ```bash
 pnpm run deploy
 ```
+
+The very first time, add `--secrets-file <that file>` to it.
+
+The first to sign up is the owner, so do that before you share the address.
+
+Mail needs Email Sending on for the domain.

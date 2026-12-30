@@ -28,10 +28,7 @@ secrets, D1. Never `wrangler deploy` or `void deploy`. The Worker is
   the functions the pages use. A tool that changes something has `writes`, so
   the app can ask first; one that deletes has `always`. What it asks comes from
   the tool call, never from the model's text. No tool sends anything outside
-  the app: it reads text that others wrote. MCP clients get the same tools
-  (`lib/mcp.ts`), and there the client asks, from the hints `writes` and `always`
-  give. `/mcp` only takes the session Cloudflare Access gives; the app has no
-  OAuth server or tokens of its own.
+  the app: it reads text that others wrote.
 - Every loader, action and route checks the role first
   (`access.requireRole`); the user id comes from it, never from input.
 - Scheduled work is a file in `crons/` (`defineScheduled` from `void`)

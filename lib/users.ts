@@ -5,8 +5,6 @@
 //   After that it is closed, and an owner or admin adds people
 //   (pages/settings.tsx): the admin plugin creates the user, and a
 //   set-password link goes out (sendPasswordLink).
-// - Behind Cloudflare Access, Access decides who gets in; a new user gets
-//   the admin plugin's defaultRole.
 import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api"
 import { db, sql } from "void/db"
 import { env } from "void/env"
@@ -54,5 +52,5 @@ export const refused = (err: unknown): never => {
   throw err
 }
 
-/** Sessions that ended. MCP clients keep no cookies, so each of their requests starts one. */
+/** Sessions that ended. */
 export const forgetEndedSessions = (now: Date) => db.run(sql`DELETE FROM session WHERE "expiresAt" < ${now.getTime()}`)

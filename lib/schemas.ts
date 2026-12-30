@@ -120,5 +120,5 @@ export const CsvImport = z.object({ name: z.string().trim().min(1, "Give the pro
 
 const Role = z.enum(["owner", "admin", "member", "viewer"])
 export const UserAdd = z.object({ name: z.string().trim().min(1).max(200), email: z.email().max(320), role: Role })
-/** `password` only when it changes; ignored behind Cloudflare Access. */
+/** `password` only when it changes. */
 export const UserUpdate = UserAdd.extend({ id: Id, password: z.string().min(10).max(128).optional() })

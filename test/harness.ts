@@ -15,7 +15,7 @@ beforeAll(async () => {
 })
 afterAll(() => app?.dispose())
 
-const d1 = () => app.env["DB"] as D1Database
+export const d1 = () => app.env["DB"] as D1Database
 export const rows = async <T = any>(sql: string, ...values: unknown[]) => (await d1().prepare(sql).bind(...values).all<T>()).results
 
 /** The files in the bucket. */

@@ -1,4 +1,4 @@
-// Managing users without Cloudflare Access: through the page's actions, with a password.
+// Managing users: through the page's actions, with a password.
 import { expect, it } from "vitest"
 import { addUser, call, owner, password, rows, signIn } from "./harness.ts"
 
